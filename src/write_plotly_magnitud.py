@@ -3,30 +3,31 @@
 import plotly.express as px
 import plotly.io as pio
 import plotly.graph_objects as go
-from jinja2 import Template
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-from pathlib import Path
+try:
+    from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+except ImportError:
+    from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
 
-
-OUTPUT_DIR = '/var/www/html/meteo'
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES_DIR = PROJECT_ROOT / "templates"
-DATA_DIR = PROJECT_ROOT / "data"
-DB_PATH = DATA_DIR / 'duck_test_202609090.db'
+OUTPUT_DIR = HTML_DIR
 
 
 def informe_magnitud(magnitud, page_name, limites = []):
         print(f"Generando informe desde {DB_PATH} ")
 
         with duckdb.connect(DB_PATH) as conn:
-                magnitud_nombre, unidad = conn.sql(f"""
-                        SELECT  PARAMETRO, UNIDAD
+                magnitud_nombre, unidad = conn.execute(
+                        """
+                        SELECT PARAMETRO, UNIDAD
                         FROM magnitudes
-                        WHERE CODIGO = {magnitud}
-                        """).fetchone()
+                        WHERE CODIGO = ?
+                        """,
+                        [magnitud],
+                        ).fetchone()
+                conn.complete()
+
                 df = conn.sql(f"""
                         select TS, dia,  h, estacion_desc,valor 
                         from v_CALAIR 
@@ -60,7 +61,8 @@ def informe_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path=f"{OUTPUT_DIR}/{page_name}.html"
+
+        output_html_path=OUTPUT_DIR / f"{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(plotly_jinja_data))
         print(f"Archivo generado: {output_html_path}")
@@ -70,15 +72,20 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
         print(f"Generando informe desde {DB_PATH} ")
 
         with duckdb.connect(DB_PATH) as conn:
-                magnitud_nombre, unidad = conn.sql(f"""
+                magnitud_nombre, unidad = conn.execute(
+                        """
                         select p.nombreParametro , p.unidad 
-                        from duck_test_202609090.main.PORTUS p
-                        where p.id = {magnitud}
-                        """).fetchone()
+                        from PORTUS p
+                        where p.id = ?
+                        """,
+                        [magnitud],
+                        ).fetchone()
+                conn.complete()
+
                 df = conn.sql(f"""
                         SELECT fecha, e.nombre , nombreParametro,valor, factor, unidad, (cast(valor as double)/factor) valor_calc
-                        FROM duck_test_202609090.main.PORTUS p
-                        left join duck_test_202609090.main.PORTUS_ESTACIONES e on e.id = p.station 
+                        FROM PORTUS p
+                        left join PORTUS_ESTACIONES e on e.id = p.station 
                         where p.id = {magnitud}
                         and e.id in [1414, 1421, 2442, 2446]
                         and p.valor is not null
@@ -88,8 +95,8 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
 
                 df = conn.sql(f"""
                         SELECT fecha, e.nombre , nombreParametro,valor, factor, unidad, (cast(valor as double)/factor) valor_calc
-                        FROM duck_test_202609090.main.PORTUS p
-                        left join duck_test_202609090.main.PORTUS_ESTACIONES e on e.id = p.station 
+                        FROM PORTUS p
+                        left join PORTUS_ESTACIONES e on e.id = p.station 
                         where p.id = {magnitud}
                         and e.id in [1414, 1421, 2442, 2446]
                         and p.valor is not null
@@ -110,7 +117,8 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path=f"{OUTPUT_DIR}/{page_name}.html"
+
+        output_html_path=OUTPUT_DIR / f"{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(plotly_jinja_data))
         print(f"Archivo generado: {output_html_path}")        

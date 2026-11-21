@@ -2,16 +2,16 @@
 
 import pandas as pd
 import requests
-from pathlib import Path
 import duckdb
-from io import StringIO 
 from datetime import datetime
 
-URL_PORTUS = "https://portus.puertos.es/portussvr/api/lastData/station"
-PORTUS_ESTACIONES_URL = "https://portus.puertos.es/portussvr/api/estaciones/rt/"
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data"
-DB_PATH = DATA_DIR / 'duck_test_202609090.db'
+try:
+    from .config import DB_PATH, URLS
+except ImportError:
+    from config import DB_PATH, URLS
+
+URL_PORTUS = URLS["portus"]
+PORTUS_ESTACIONES_URL = URLS["portus_estaciones"]
 
 
 def get_portus_current_data(station: int=2820) -> pd.DataFrame:

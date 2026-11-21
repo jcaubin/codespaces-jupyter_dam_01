@@ -7,15 +7,19 @@ from jinja2 import Template
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
+try:
+    from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+except ImportError:
+    from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
 
 
 def main():
         magnitud=9
 
-        with duckdb.connect('/home/jcaubin/datos/duck_test.db') as conn:
+        with duckdb.connect(DB_PATH) as conn:
                 parametro_nombre = conn.sql(f"""
                         SELECT DISTINCT PARAMETRO
-                        FROM duck_test.main.CALAIR
+                        FROM CALAIR
                         WHERE MAGNITUD = {magnitud}
                         """).fetchone()[0]
                 df = conn.sql(f"""
@@ -50,9 +54,10 @@ def main():
                 "fig2":fig2.to_html(full_html=False, include_plotlyjs=False, default_width='100%'),
                 }
 
-        environment = Environment(loader=FileSystemLoader("/home/jcaubin/codigo/codespaces-jupyter_dam_01/templates/"))
+        HTML_DIR.mkdir(parents=True, exist_ok=True)
+        environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path="/var/www/html/meteo/general.html"
+        output_html_path=HTML_DIR / "general.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(plotly_jinja_data))
 

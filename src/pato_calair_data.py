@@ -6,23 +6,18 @@ from pathlib import Path
 import duckdb
 import requests
 import pandas as pd
-import requests
 from io import StringIO 
 from datetime import datetime
 
+try:
+    from .config import DB_PATH, DATA_DIR, MAESTRAS_DIR, MAGNITUDES_CSV, SCHEMA_PATH, URLS
+except ImportError:
+    from config import DB_PATH, DATA_DIR, MAESTRAS_DIR, MAGNITUDES_CSV, SCHEMA_PATH, URLS
 
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data"
-MAESTRAS_DIR = PROJECT_ROOT / "maestras"
-SCHEMA_PATH = PROJECT_ROOT / "sql" / "001_schema.sql"
-
-DB_PATH = DATA_DIR / 'duck_test_202609090.db'
-
-ULR_CALAIR_CSV = "https://datos.madrid.es/dataset/212531-0-calidad-aire-tiempo-real/resource/212531-2-calidad-aire-tiempo-real/download/212531-2-calidad-aire-tiempo-real.csv"
-URL_ESTACIONES_CALAIR = "https://datos.madrid.es/dataset/212629-0-estaciones-control-aire/resource/212629-0-estaciones-control-aire-csv/download/212629-0-estaciones-control-aire-csv.csv"
-URL_ESTACIONES_METEO = "https://datos.madrid.es/dataset/300360-0-meteorologicos-estaciones/resource/300360-1-meteorologicos-estaciones-csv/download/300360-1-meteorologicos-estaciones-csv.csv"
-URL_METEO_CSV = "https://datos.madrid.es/dataset/300392-0-meteorologia-tiempo-real/resource/300392-2-meteorologia-tiempo-real/download/300392-2-meteorologia-tiempo-real.csv"
+ULR_CALAIR_CSV = URLS["calair_csv"]
+URL_ESTACIONES_CALAIR = URLS["estaciones_calair"]
+URL_ESTACIONES_METEO = URLS["estaciones_meteo"]
+URL_METEO_CSV = URLS["meteo_csv"]
 
 def download_csv_as_dataframe(url: str, separator: str = ",", decimal: str = ".") -> pd.DataFrame:
     try:    
@@ -321,7 +316,7 @@ def create_tables_maestras(conn: duckdb.DuckDBPyConnection) -> None:
             UNIDAD,
             CAST(COD_TECNICA AS INTEGER) AS COD_TECNICA,
             TECNICA
-        FROM read_csv_auto('{MAESTRAS_DIR / "parametros_meteo.csv"}');
+        FROM read_csv_auto('{MAGNITUDES_CSV}');
         """
     )
 

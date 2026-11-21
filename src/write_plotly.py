@@ -1,22 +1,16 @@
 import plotly.express as px
-from jinja2 import Template
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-from pathlib import Path
-
-
-OUTPUT_DIR = '/var/www/html/meteo'
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-TEMPLATES_DIR = PROJECT_ROOT / "templates"
-DATA_DIR = PROJECT_ROOT / "data"
-DB_PATH = DATA_DIR / 'duck_test.db'
+try:
+    from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+except ImportError:
+    from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
 
 page_name = 'index'
 
 with duckdb.connect(DB_PATH) as conn:
-        conn.sql("""
+        r = conn.sql("""
         CREATE OR REPLACE TEMP TABLE precip_total_estacion AS         
         select ano, mes, dia, make_date(ano, cast(mes as int), dia) fecha , estacion,estacion_desc, sum(valor) total
         from v_CALAIR 
@@ -55,7 +49,8 @@ plotly_jinja_data = {
 
 environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 template = environment.get_template("plotly.html")
-output_html_path=f"{OUTPUT_DIR}/{page_name}.html"
+HTML_DIR.mkdir(parents=True, exist_ok=True)
+output_html_path=HTML_DIR / f"{page_name}.html"
 
 with open(output_html_path, "w", encoding="utf-8") as output_file:
         output_file.write(template.render(plotly_jinja_data))

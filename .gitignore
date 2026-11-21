@@ -5,6 +5,7 @@ notebooks/cifar_net.pth
 .vscode/
 .venv/
 .devcontainer/
+html/
 
 
 .devcontainer/devcontainer.json

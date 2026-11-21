@@ -7,10 +7,14 @@ from jinja2 import Template
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
+try:
+    from .config import DB_PATH, REPORTS_DIR, TEMPLATES_DIR
+except ImportError:
+    from config import DB_PATH, REPORTS_DIR, TEMPLATES_DIR
 
 
 def main():
-        with duckdb.connect('/home/jcaubin/datos/duck_test.db') as conn:
+        with duckdb.connect(DB_PATH) as conn:
                 df = conn.sql("""
                         select TS, dia,  h, estacion_desc,valor 
                         from v_CALAIR 
@@ -39,9 +43,10 @@ def main():
                 "fig2":fig2.to_html(full_html=False, include_plotlyjs=False, default_width='100%'),
                 }
 
-        environment = Environment(loader=FileSystemLoader("/home/jcaubin/codigo/codespaces-jupyter_dam_01/templates/"))
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path="/home/jcaubin/codigo/codespaces-jupyter_dam_01/reports/temperaturas.html"
+        output_html_path=REPORTS_DIR / "temperaturas.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(plotly_jinja_data))
 

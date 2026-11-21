@@ -1,10 +1,12 @@
 import duckdb
 from pathlib import Path
-from config import DB_PATH, SQL_DIR, DATA_DIR
+try:
+    from .config import DB_PATH, SQL_DIR, DATA_DIR
+except ImportError:
+    from config import DB_PATH, SQL_DIR, DATA_DIR
 
 SQL_FILES = [
-    "001_schema.sql",
-    "002_views.sql",
+    "001_schema.sql"
 ]
 
 def connect(db_path: Path = DB_PATH) -> duckdb.DuckDBPyConnection:
