@@ -2,12 +2,9 @@ import plotly.express as px
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-try:
-    from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
-except ImportError:
-    from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
 
-page_name = 'index'
+
 
 with duckdb.connect(DB_PATH) as conn:
         r = conn.sql("""
@@ -40,19 +37,20 @@ with duckdb.connect(DB_PATH) as conn:
 date = datetime.now().strftime('%Y-%m-%d %H:%M:%S ')
 fig = px.bar(df, x="fecha", y="precip_media", title = 'Precipitación media',  template='plotly_dark')
 fig2 = px.box(df2, x= 'fecha', y = 'total', title = 'Distribución precipitaciones', hover_name='ESTACION_DESC', template='plotly_dark')
-plotly_jinja_data = {
+page_data = {
         "fig":fig.to_html(full_html=False, include_plotlyjs=False , default_width='600px'), 
         "fig2":fig2.to_html(full_html=False, include_plotlyjs=False),
         "date" : date,
         "title":"Precipitaciones"
         }
 
+
+page_name = 'index'
 environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 template = environment.get_template("plotly.html")
-HTML_DIR.mkdir(parents=True, exist_ok=True)
 output_html_path=HTML_DIR / f"{page_name}.html"
 
 with open(output_html_path, "w", encoding="utf-8") as output_file:
-        output_file.write(template.render(plotly_jinja_data))
+        output_file.write(template.render(page_data))
 
   

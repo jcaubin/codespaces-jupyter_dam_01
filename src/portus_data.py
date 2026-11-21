@@ -4,11 +4,7 @@ import pandas as pd
 import requests
 import duckdb
 from datetime import datetime
-
-try:
-    from .config import DB_PATH, URLS
-except ImportError:
-    from config import DB_PATH, URLS
+from config import DB_PATH, URLS
 
 URL_PORTUS = URLS["portus"]
 PORTUS_ESTACIONES_URL = URLS["portus_estaciones"]

@@ -1,9 +1,6 @@
 import duckdb
 from pathlib import Path
-try:
-    from .config import DB_PATH, SQL_DIR, DATA_DIR
-except ImportError:
-    from config import DB_PATH, SQL_DIR, DATA_DIR
+from config import DB_PATH, SQL_DIR, DATA_DIR
 
 SQL_FILES = [
     "001_schema.sql"

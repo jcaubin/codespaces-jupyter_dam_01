@@ -7,10 +7,7 @@ from jinja2 import Template
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-try:
-    from .config import DB_PATH, REPORTS_DIR, TEMPLATES_DIR
-except ImportError:
-    from config import DB_PATH, REPORTS_DIR, TEMPLATES_DIR
+from config import DB_PATH, REPORTS_DIR, TEMPLATES_DIR
 
 
 def main():

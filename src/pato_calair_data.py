@@ -8,11 +8,7 @@ import requests
 import pandas as pd
 from io import StringIO 
 from datetime import datetime
-
-try:
-    from .config import DB_PATH, DATA_DIR, MAESTRAS_DIR, MAGNITUDES_CSV, SCHEMA_PATH, URLS
-except ImportError:
-    from config import DB_PATH, DATA_DIR, MAESTRAS_DIR, MAGNITUDES_CSV, SCHEMA_PATH, URLS
+from config import DB_PATH, DATA_DIR, MAESTRAS_DIR, MAGNITUDES_CSV, SCHEMA_PATH, URLS
 
 ULR_CALAIR_CSV = URLS["calair_csv"]
 URL_ESTACIONES_CALAIR = URLS["estaciones_calair"]

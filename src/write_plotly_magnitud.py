@@ -6,12 +6,7 @@ import plotly.graph_objects as go
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-try:
-    from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
-except ImportError:
-    from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
-
-OUTPUT_DIR = HTML_DIR
+from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
 
 
 def informe_magnitud(magnitud, page_name, limites = []):
@@ -38,6 +33,7 @@ def informe_magnitud(magnitud, page_name, limites = []):
                 """).df()      
                 fig = px.box(df, x= 'TS', y ='VALOR', title = f'Distribución diaria - {magnitud_nombre}', hover_name='ESTACION_DESC',  
                         color_discrete_sequence=["#8484A7"], template='plotly_dark', labels={'VALOR': unidad, 'TS': 'Fecha'})
+                
                 df = conn.sql(f"""
                         select TS, dia,  h, estacion_desc,valor 
                         from v_CALAIR 
@@ -52,7 +48,7 @@ def informe_magnitud(magnitud, page_name, limites = []):
                         fig.add_hline(y=limite, line_dash='dash', line_color='red', annotation_text='', annotation_position='top right', line_width=1)
                         fig2.add_hline(y=limite, line_dash='dash', line_color='red', annotation_text='', annotation_position='top right', line_width=1)   
                 
-        plotly_jinja_data = {
+        page_data = {
                 "fig":fig.to_html(full_html=False, include_plotlyjs=False , default_width='100%'), 
                 "date" : datetime.now().strftime('%Y-%m-%d %H:%M:%S '),
                 "title": f"{magnitud_nombre}",
@@ -61,10 +57,9 @@ def informe_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-
-        output_html_path=OUTPUT_DIR / f"{page_name}.html"
+        output_html_path=HTML_DIR / f"{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
-                output_file.write(template.render(plotly_jinja_data))
+                output_file.write(template.render(page_data))
         print(f"Archivo generado: {output_html_path}")
 
 
@@ -108,7 +103,7 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
                         fig.add_hline(y=limite, line_dash='dash', line_color='red', annotation_text='', annotation_position='top right', line_width=1)
                         fig2.add_hline(y=limite, line_dash='dash', line_color='red', annotation_text='', annotation_position='top right', line_width=1)   
                 
-        plotly_jinja_data = {
+        page_data = {
                 "fig":fig.to_html(full_html=False, include_plotlyjs=False , default_width='100%'), 
                 "date" : datetime.now().strftime('%Y-%m-%d %H:%M:%S '),
                 "title": f"{magnitud_nombre}",
@@ -117,10 +112,9 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-
-        output_html_path=OUTPUT_DIR / f"{page_name}.html"
+        output_html_path=HTML_DIR / f"{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
-                output_file.write(template.render(plotly_jinja_data))
+                output_file.write(template.render(page_data))
         print(f"Archivo generado: {output_html_path}")        
 
 if __name__=='__main__' :
