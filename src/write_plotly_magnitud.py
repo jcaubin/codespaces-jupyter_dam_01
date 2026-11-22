@@ -57,7 +57,7 @@ def informe_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path=HTML_DIR / f"{page_name}.html"
+        output_html_path= f"{HTML_DIR}/{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(page_data))
         print(f"Archivo generado: {output_html_path}")
@@ -84,7 +84,8 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
                         where p.id = {magnitud}
                         and e.id in [1414, 1421, 2442, 2446]
                         and p.valor is not null
-                        and date_diff ('hour',fecha, current_localtimestamp()) < (25);
+                        and date_diff ('hour',fecha, current_localtimestamp()) < (25)
+                        order by fecha, e.nombre;
                 """).df()      
                 fig = px.line(df, x="fecha", y="valor_calc", color='nombre', title='Temperaturas',template='plotly_dark')
 
@@ -95,7 +96,8 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
                         where p.id = {magnitud}
                         and e.id in [1414, 1421, 2442, 2446]
                         and p.valor is not null
-                        and date_diff ('hour',fecha, current_localtimestamp()) < (7*24)+1;
+                        and date_diff ('hour',fecha, current_localtimestamp()) < (7*24)+1
+                        order by fecha, e.nombre;
                 """).df()   
                 fig2 = px.line(df, x="fecha", y="valor_calc", color='nombre', title='Temperaturas',template='plotly_dark')
 
@@ -112,7 +114,7 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
 
         environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
         template = environment.get_template("plotly.html")
-        output_html_path=HTML_DIR / f"{page_name}.html"
+        output_html_path= f"{HTML_DIR}/{page_name}.html"
         with open(output_html_path, "w", encoding="utf-8") as output_file:
                 output_file.write(template.render(page_data))
         print(f"Archivo generado: {output_html_path}")        

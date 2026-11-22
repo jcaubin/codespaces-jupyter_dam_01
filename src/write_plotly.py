@@ -48,7 +48,7 @@ page_data = {
 page_name = 'index'
 environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 template = environment.get_template("plotly.html")
-output_html_path=HTML_DIR / f"{page_name}.html"
+output_html_path= f"{HTML_DIR}/{page_name}.html"
 
 with open(output_html_path, "w", encoding="utf-8") as output_file:
         output_file.write(template.render(page_data))
