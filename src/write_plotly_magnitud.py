@@ -119,6 +119,53 @@ def informe_portus_magnitud(magnitud, page_name, limites = []):
                 output_file.write(template.render(page_data))
         print(f"Archivo generado: {output_html_path}")        
 
+def informe_precipitaciones(magnitud=89, page_name='precipitaciones', limites = []):
+        with duckdb.connect(DB_PATH) as conn:
+                r = conn.sql("""
+                CREATE OR REPLACE TEMP TABLE precip_total_estacion AS         
+                select ano, mes, dia, make_date(ano, cast(mes as int), dia) fecha , estacion,estacion_desc, sum(valor) total
+                from v_CALAIR 
+                where magnitud = 89 --precipitacion 
+                and validez = 'V'
+                --and estacion_desc in ['Casa de Campo'] --, 'Juan Carlos I', 'El Pardo','Peñagrande', 'Plaza Elíptica']
+                and date_diff ('day',TS, current_date()) < (30)
+                group by all
+                order by all
+                """)
+
+                df = conn.sql("""
+                select  fecha 
+                ,avg(total) precip_media, max(total) precip_max, min(total) precip_min, median(total) precipt_mediana
+                , stddev(total) desviacion, count(total) n
+                from precip_total_estacion
+                group by all
+                order by all
+                """).df()
+
+                df2 = conn.sql("""
+                select *
+                from precip_total_estacion
+                """).df()
+
+        date = datetime.now().strftime('%Y-%m-%d %H:%M:%S ')
+        fig = px.bar(df, x="fecha", y="precip_media", title = 'Precipitación media',  template='plotly_dark')
+        fig2 = px.box(df2, x= 'fecha', y = 'total', title = 'Distribución precipitaciones', hover_name='ESTACION_DESC', template='plotly_dark')
+        page_data = {
+                "fig":fig.to_html(full_html=False, include_plotlyjs=False , default_width='100%'), 
+                "fig2":fig2.to_html(full_html=False, include_plotlyjs=False, default_width='100%'),
+                "date" : date,
+                "title":"Precipitaciones"
+                }
+
+        environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+        template = environment.get_template("plotly.html")
+        output_html_path= f"{HTML_DIR}/{page_name}.html"
+        with open(output_html_path, "w", encoding="utf-8") as output_file:
+                output_file.write(template.render(page_data))
+        print(f"Archivo generado: {output_html_path}")
+
+
+
 if __name__=='__main__' :
         informe_magnitud(magnitud=12, page_name='nox', limites=[200])
         informe_magnitud(magnitud=10, page_name='pm10', limites=[50])
@@ -128,6 +175,7 @@ if __name__=='__main__' :
         informe_magnitud(magnitud=83, page_name='temperaturas') #temperatura
         informe_magnitud(magnitud=86, page_name='humedad') #humedad relativa
         informe_portus_magnitud(magnitud=38, page_name='portus_temperaturas') #temperatura agua
+        informe_precipitaciones(magnitud=89, page_name='precipitaciones', limites = [])
 
         
 
