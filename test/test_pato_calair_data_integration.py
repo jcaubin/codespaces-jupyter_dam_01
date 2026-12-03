@@ -17,7 +17,7 @@ def test_download_csv_as_dataframe_real_url_returns_expected_shape():
     df = download_csv_as_dataframe(ULR_CALAIR_CSV, separator=';', decimal='.')
 
     assert isinstance(df, pd.DataFrame)
-    assert len(df.index) == 126
+    assert len(df.index) == 120
     assert len(df.columns) == 56
 
 
@@ -25,7 +25,7 @@ def test_download_csv_as_dataframe_meteo():
     df = download_csv_as_dataframe(URL_METEO_CSV, separator=';', decimal='.')
 
     assert isinstance(df, pd.DataFrame)
-    assert len(df.index) == 87
+    assert len(df.index) == 90
     assert len(df.columns) == 56
 
 

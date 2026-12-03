@@ -3,54 +3,41 @@ from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
 from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+from plotly_charts import build_magnitud_figure, build_portus_figure, build_precipitation_figure_media_diaria, build_precipitation_figure_boxplot
 
 
+def render_home_page(page_name = 'index'):
+    with duckdb.connect(DB_PATH) as conn:
+        fig1 = build_magnitud_figure(conn, magnitud=83,  window_hours=25)
+        fig2 = build_magnitud_figure(conn, magnitud=86,  window_hours=25)
+        fig3 = build_magnitud_figure(conn, magnitud=88,  window_hours=25)
+        fig4 = build_magnitud_figure(conn, magnitud=9,  window_hours=25)
+        fig5 = build_magnitud_figure(conn, magnitud=10,  window_hours=25)
+        fig6 = build_magnitud_figure(conn, magnitud=12,  window_hours=25)
+        fig7 = build_magnitud_figure(conn, magnitud=14,  window_hours=25)
+        fig8 = build_magnitud_figure(conn, magnitud=83,  window_hours=25)
+        fig9 = build_magnitud_figure(conn, magnitud=83,  window_hours=25)
 
-with duckdb.connect(DB_PATH) as conn:
-        r = conn.sql("""
-        CREATE OR REPLACE TEMP TABLE precip_total_estacion AS         
-        select ano, mes, dia, make_date(ano, cast(mes as int), dia) fecha , estacion,estacion_desc, sum(valor) total
-        from v_CALAIR 
-        where magnitud = 89 --precipitacion 
-        and validez = 'V'
-        --and estacion_desc in ['Casa de Campo'] --, 'Juan Carlos I', 'El Pardo','Peñagrande', 'Plaza Elíptica']
-        and date_diff ('day',TS, current_date()) < (30)
-        group by all
-        order by all
-        """)
-
-        df = conn.sql("""
-        select  fecha 
-        ,avg(total) precip_media, max(total) precip_max, min(total) precip_min, median(total) precipt_mediana
-        , stddev(total) desviacion, count(total) n
-        from precip_total_estacion
-        group by all
-        order by all
-        """).df()
-
-        df2 = conn.sql("""
-        select *
-        from precip_total_estacion
-        """).df()
-
-
-date = datetime.now().strftime('%Y-%m-%d %H:%M:%S ')
-fig = px.bar(df, x="fecha", y="precip_media", title = 'Precipitación media',  template='plotly_dark')
-fig2 = px.box(df2, x= 'fecha', y = 'total', title = 'Distribución precipitaciones', hover_name='ESTACION_DESC', template='plotly_dark')
-page_data = {
-        "fig":fig.to_html(full_html=False, include_plotlyjs=False , default_width='600px'), 
+    page_data = {
+        "date" : datetime.now().strftime('%Y-%m-%d %H:%M:%S '),
+        "title":"Meteo",
+        "fig1":fig1.to_html(full_html=False, include_plotlyjs=False), 
         "fig2":fig2.to_html(full_html=False, include_plotlyjs=False),
-        "date" : date,
-        "title":"Precipitaciones"
-        }
+        "fig3":fig3.to_html(full_html=False, include_plotlyjs=False),
+        "fig4":fig4.to_html(full_html=False, include_plotlyjs=False),
+        "fig5":fig5.to_html(full_html=False, include_plotlyjs=False),
+        "fig6":fig6.to_html(full_html=False, include_plotlyjs=False),
+        "fig7":fig7.to_html(full_html=False, include_plotlyjs=False),
+        "fig8":fig8.to_html(full_html=False, include_plotlyjs=False),
+        "fig9":fig9.to_html(full_html=False, include_plotlyjs=False),
+        }        
+    environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+    template = environment.get_template("home_template.html")
+    output_html_path= f"{HTML_DIR}/{page_name}.html"
 
-
-page_name = 'index'
-environment = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
-template = environment.get_template("plotly.html")
-output_html_path= f"{HTML_DIR}/{page_name}.html"
-
-with open(output_html_path, "w", encoding="utf-8") as output_file:
+    with open(output_html_path, "w", encoding="utf-8") as output_file:
         output_file.write(template.render(page_data))
 
-  
+if __name__=='__main__' :
+    render_home_page()
