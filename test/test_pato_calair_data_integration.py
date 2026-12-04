@@ -3,7 +3,7 @@ from datetime import datetime
 import duckdb
 import pandas as pd
 
-from src.pato_calair_data import (
+from meteo_mad.pato_calair_data import (
     DB_PATH,
     ULR_CALAIR_CSV,
     URL_ESTACIONES_METEO,
@@ -37,7 +37,7 @@ def test_store_meteo_data_persists_to_database_with_expected_fx_data(monkeypatch
         def now(cls, tz=None):
             return expected_dt
 
-    monkeypatch.setattr("src.pato_calair_data.datetime", FrozenDateTime)
+    monkeypatch.setattr("meteo_mad.pato_calair_data.datetime", FrozenDateTime)
 
     conn = duckdb.connect(DB_PATH)
     try:

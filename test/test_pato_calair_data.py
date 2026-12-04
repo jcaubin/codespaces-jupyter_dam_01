@@ -2,7 +2,7 @@ import duckdb
 import pandas as pd
 import pytest
 
-from src.pato_calair_data import (
+from meteo_mad.pato_calair_data import (
     ULR_CALAIR_CSV,
     URL_ESTACIONES_METEO,
     URL_METEO_CSV,
@@ -93,7 +93,7 @@ def test_store_meteo_data_creates_expected_tables(monkeypatch):
         return data[url].copy()
 
     monkeypatch.setattr(
-        "src.pato_calair_data.download_csv_as_dataframe",
+        "meteo_mad.pato_calair_data.download_csv_as_dataframe",
         fake_download_csv_as_dataframe,
     )
 

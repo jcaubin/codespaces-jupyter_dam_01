@@ -2,12 +2,12 @@ import duckdb
 import plotly.graph_objects as go
 import pytest
 
-from src.plotly_charts import (
+from meteo_mad.plotly_charts import (
     build_magnitud_figure,
     build_portus_figure,
     build_precipitation_figure,
 )
-from src.pato_calair_data import (
+from meteo_mad.pato_calair_data import (
     ensure_schema,
     create_tables_maestras,
 )

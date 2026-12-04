@@ -2,9 +2,8 @@ import plotly.express as px
 from jinja2 import Environment, FileSystemLoader
 from datetime import datetime
 import duckdb
-from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
-from config import DB_PATH, HTML_DIR, TEMPLATES_DIR
-from plotly_charts import build_magnitud_figure, build_portus_figure, build_precipitation_figure_media_diaria, build_precipitation_figure_boxplot
+from .config import DB_PATH, HTML_DIR, TEMPLATES_DIR
+from .plotly_charts import build_magnitud_figure, build_portus_figure, build_precipitation_figure_media_diaria, build_precipitation_figure_boxplot
 
 
 def render_home_page(page_name = 'index'):
