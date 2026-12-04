@@ -75,6 +75,7 @@ def informe_precipitaciones(magnitud=89, page_name='precipitaciones', limites = 
 
 
 if __name__=='__main__' :
+    informe_precipitaciones(magnitud=89, page_name='precipitaciones', limites = [])
     informe_magnitud(magnitud=12, page_name='nox', limites=[200])
     informe_magnitud(magnitud=10, page_name='pm10', limites=[50])
     informe_magnitud(magnitud=9, page_name='pm25', limites=[25])
@@ -83,7 +84,7 @@ if __name__=='__main__' :
     informe_magnitud(magnitud=83, page_name='temperaturas') #temperatura
     informe_magnitud(magnitud=86, page_name='humedad') #humedad relativa
     informe_portus_magnitud(magnitud=38, page_name='portus_temperaturas') #temperatura agua
-    informe_precipitaciones(magnitud=89, page_name='precipitaciones', limites = [])
+    
 
         
 
