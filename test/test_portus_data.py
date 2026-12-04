@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from src.portus_data import URL_PORTUS, get_portus_current_data
+from meteo_mad.portus_data import URL_PORTUS, get_portus_current_data
 
 
 def test_get_portus_current_data_returns_current_data_as_dataframe(monkeypatch):
@@ -54,7 +54,7 @@ def test_get_portus_current_data_returns_current_data_as_dataframe(monkeypatch):
 		)
 		return DummyResponse()
 
-	monkeypatch.setattr("src.portus_data.requests.post", fake_post)
+	monkeypatch.setattr("meteo_mad.portus_data.requests.post", fake_post)
 
 	result = get_portus_current_data(station=2820)
 
