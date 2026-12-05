@@ -1,10 +1,11 @@
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_DIR = Path(__file__).resolve().parent
 DATA_DIR = PROJECT_ROOT / "data"
 MAESTRAS_DIR = PROJECT_ROOT / "maestras"
 SQL_DIR = PROJECT_ROOT / "sql"
-TEMPLATES_DIR = PROJECT_ROOT / "templates"
+TEMPLATES_DIR = PACKAGE_DIR / "templates"
 HTML_DIR = PROJECT_ROOT / "html"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
